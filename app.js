@@ -2663,13 +2663,13 @@ function getFallbackModuleData(regItem) {
         const node = mod.nodes?.[nid];
         if (!node) return;
 
-        constmech = node.tabs?.mechanism || [];
+        const mech = node.tabs?.mechanism || [];
         const path = node.tabs?.pathology || [];
         const lab = node.tabs?.lab_workbench || [];
         const csir = node.tabs?.csir_high_yield || [];
         const metricsEntries = Object.entries(node.metrics || {});
 
-        const combinedBlob = `${node.title} ${node.subtitle} ${constmech.join(" ")} ${path.join(" ")} ${lab.join(" ")} ${csir.join(" ")}`.toLowerCase();
+        const combinedBlob = `${node.title} ${node.subtitle} ${const mech.join(" ")} ${path.join(" ")} ${lab.join(" ")} ${csir.join(" ")}`.toLowerCase();
         if (q && !combinedBlob.includes(q)) return;
 
         const secId = `tb-sec-${sIdx}-${nIdx}`;
@@ -2705,7 +2705,7 @@ function getFallbackModuleData(regItem) {
               <h4 class="text-xs font-mono uppercase tracking-wider text-sky-300 font-bold">
                 <i class="fa-solid fa-atom mr-1"></i>Core Biochemical & Molecular Mechanism
               </h4>
-              ${constmech.map(p => `
+              ${const mech.map(p => `
                 <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${highlightReaderText(formatRichText(p), q)}</p>
               `).join("")}
             </div>
@@ -2764,5 +2764,223 @@ function getFallbackModuleData(regItem) {
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(`(?![^<]*>)(${escaped})`, "gi");
     return html.replace(regex, `<mark class="bg-amber-400/80 text-slate-950 px-1 rounded font-bold">$1</mark>`);
+  }
+})();
+// ============================================================================
+// DESKTOP READING UX UPGRADE (SINGLE FOCUSED READER + CALM CHROME)
+// Paste at the bottom of app.js — preserves all 60 SVGs, Search, Quiz & Sim
+// ============================================================================
+(function initCellulumReadingUXUpgrade() {
+  document.addEventListener("DOMContentLoaded", () => {
+    // 1. Hide mobile-only "Prev | Swipe Topics | Next" bar on desktop sidebar
+    const carouselBar = document.getElementById("modCarouselPrev")?.parentElement;
+    if (carouselBar) carouselBar.classList.add("lg:hidden");
+
+    // 2. Wrap stage renderer to swap congested accordions for a single reading sheet
+    const prevStageRender = window.renderCircularZoomAndExpandableCards;
+    if (typeof prevStageRender === "function") {
+      window.renderCircularZoomAndExpandableCards = function () {
+        prevStageRender();
+        upgradeStageToFocusedReader();
+      };
+    }
+
+    // 3. Wrap inspector renderer to improve right-rail readability
+    const prevInspectorRender = window.renderNodeInspectorAndDrawer;
+    if (typeof prevInspectorRender === "function") {
+      window.renderNodeInspectorAndDrawer = function () {
+        prevInspectorRender();
+        upgradeRightHubTypography();
+      };
+    }
+
+    if (state.moduleData) {
+      window.renderCircularZoomAndExpandableCards();
+      window.renderNodeInspectorAndDrawer();
+    }
+  });
+
+  function upgradeStageToFocusedReader() {
+    const canvas = document.getElementById("hotspotCanvas");
+    const mod = state.moduleData;
+    if (!canvas || !mod) return;
+
+    const levels = mod.scale_levels || [];
+    const activeLvl = levels.find(l => l.level_id === state.activeScaleId) || levels[0];
+    if (!activeLvl) return;
+
+    const nodeIds = activeLvl.node_ids || activeLvl.hotspots || [];
+    if (!nodeIds.length) return;
+
+    // Never leave the reader blank if a user toggled a node off
+    if (!state.activeNodeId || !nodeIds.includes(state.activeNodeId)) {
+      state.activeNodeId = nodeIds[0];
+    }
+
+    const activeIdx = Math.max(0, nodeIds.indexOf(state.activeNodeId));
+    const node = mod.nodes?.[state.activeNodeId];
+    if (!node) return;
+
+    // Quiet down the quick-selector pills under the SVG so they don't overpower the text
+    const bioContainer = document.getElementById("bioRegionSvgContainer");
+    if (bioContainer) {
+      bioContainer.querySelectorAll("[data-bio-pill]").forEach(pill => {
+        const isSelected = pill.dataset.bioPill === node.id;
+        pill.className = isSelected
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition shrink-0"
+          : "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900/60 text-slate-400 border border-slate-800 hover:text-slate-200 hover:border-slate-700 transition shrink-0";
+      });
+    }
+
+    // Find the old stacked accordion wrapper and replace it with ONE clean reading sheet
+    const accordionWrap = canvas.querySelector(".w-full.mt-5.space-y-3");
+    if (!accordionWrap) return;
+
+    const activeAgent = (mod.inhibitor_simulator?.agents || []).find(a => a.id === state.activeSimAgentId);
+    const isPerturbed = activeAgent && activeAgent.target_node === node.id;
+
+    // Keep 3 clean tabs (CSIR High-Yield lives in the right-hand Exam Hub)
+    const tabsList = [
+      { key: "mechanism", label: "Mechanism" },
+      { key: "pathology", label: "Pathology & Clinical" },
+      { key: "lab_workbench", label: "Lab Assays" }
+    ];
+    let activeTabKey = state.activeTabByNode[node.id] || "mechanism";
+    if (!tabsList.some(t => t.key === activeTabKey)) activeTabKey = "mechanism";
+
+    const paragraphs = node.tabs?.[activeTabKey] || ["No notes available for this section."];
+    const metricsEntries = Object.entries(node.metrics || {});
+    const scaleMetric = (activeLvl.scale_metric || "").split("(")[0].trim();
+
+    let nextZoomLabel = "";
+    if (node.next_zoom_target) {
+      const tLvl = levels.find(l => l.level_id === node.next_zoom_target);
+      nextZoomLabel = tLvl?.scale_metric ? tLvl.scale_metric.split("(")[0].trim() : node.next_zoom_target;
+    }
+
+    const prevNodeId = activeIdx > 0 ? nodeIds[activeIdx - 1] : null;
+    const nextNodeId = activeIdx < nodeIds.length - 1 ? nodeIds[activeIdx + 1] : null;
+
+    accordionWrap.className = "w-full mt-4";
+    accordionWrap.innerHTML = `
+      <article data-card-node="${node.id}" class="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 sm:p-7 space-y-5 text-left">
+        <!-- Clean Editorial Header -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400/90 font-semibold">
+              Topic ${activeIdx + 1} of ${nodeIds.length} &middot; ${scaleMetric || activeLvl.name}
+            </span>
+            <div class="flex items-center gap-2">
+              ${isPerturbed ? `<span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-700/60">Inhibited by ${activeAgent.name}</span>` : ""}
+              ${node.next_zoom_target ? `
+                <button type="button" data-zoom-to="${node.next_zoom_target}" class="zoom-jump-chip text-xs font-medium text-sky-400 hover:text-sky-300 transition">
+                  <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Zoom to ${nextZoomLabel}
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-bold text-white leading-snug tracking-tight">
+            ${formatRichText(node.title)}
+          </h2>
+          ${node.subtitle ? `<p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${formatRichText(node.subtitle)}</p>` : ""}
+        </div>
+
+        <!-- Underline Tab Navigation (Low Visual Noise) -->
+        <div class="flex items-center gap-5 border-b border-slate-800 overflow-x-auto" role="tablist">
+          ${tabsList.map(t => `
+            <button type="button" role="tab" data-reader-tab="${t.key}"
+                    class="pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap ${
+                      activeTabKey === t.key
+                        ? "border-emerald-400 text-white"
+                        : "border-transparent text-slate-400 hover:text-slate-200"
+                    }">
+              ${t.label}
+            </button>
+          `).join("")}
+        </div>
+
+        <!-- Flowing Editorial Prose (No Boxed Paragraphs) -->
+        <div class="space-y-4 text-sm sm:text-[15px] text-slate-200 leading-7 max-w-[70ch]">
+          ${paragraphs.map(p => `<p>${formatRichText(p)}</p>`).join("")}
+        </div>
+
+        <!-- Scannable Quantitative Metrics Strip -->
+        ${metricsEntries.length ? `
+          <div class="pt-4 border-t border-slate-800/80">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-3">Key Quantitative Parameters</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+              ${metricsEntries.map(([k, v]) => `
+                <div class="border-l-2 border-emerald-500/50 pl-3 py-0.5">
+                  <div class="text-[10px] font-mono uppercase text-emerald-400/90 font-semibold">${k.replace(/_/g, " ")}</div>
+                  <div class="text-xs sm:text-[13px] text-slate-200 mt-0.5 leading-snug">${formatRichText(String(v))}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Sequential Reading Footer -->
+        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <button type="button" id="readerPrevTopicBtn" ${prevNodeId ? "" : "disabled"}
+                    class="px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 text-slate-300 disabled:opacity-35 disabled:cursor-not-allowed transition">
+              <i class="fa-solid fa-arrow-left mr-1.5"></i>Previous
+            </button>
+            <button type="button" id="readerNextTopicBtn" ${nextNodeId ? "" : "disabled"}
+                    class="px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+              Next Topic<i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+          </div>
+          <button type="button" id="readerFullDrawerBtn" class="text-slate-400 hover:text-emerald-300 font-medium transition">
+            <i class="fa-solid fa-up-right-and-down-left-from-center mr-1"></i>Full-Screen Notes
+          </button>
+        </div>
+      </article>
+    `;
+
+    // Bind Tab Switcher
+    accordionWrap.querySelectorAll("[data-reader-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTabByNode[node.id] = btn.dataset.readerTab;
+        state.activeDrawerTab = btn.dataset.readerTab;
+        upgradeStageToFocusedReader();
+        typesetMath();
+      });
+    });
+
+    // Bind Prev / Next Topic
+    document.getElementById("readerPrevTopicBtn")?.addEventListener("click", () => {
+      if (!prevNodeId) return;
+      state.activeNodeId = prevNodeId;
+      window.renderCircularZoomAndExpandableCards();
+      window.renderNodeInspectorAndDrawer();
+      typesetMath();
+    });
+    document.getElementById("readerNextTopicBtn")?.addEventListener("click", () => {
+      if (!nextNodeId) return;
+      state.activeNodeId = nextNodeId;
+      window.renderCircularZoomAndExpandableCards();
+      window.renderNodeInspectorAndDrawer();
+      typesetMath();
+    });
+
+    // Bind Zoom Deeper & Full Drawer
+    accordionWrap.querySelectorAll(".zoom-jump-chip").forEach(chip => {
+      chip.addEventListener("click", () => switchScaleWithZoom(chip.dataset.zoomTo));
+    });
+    document.getElementById("readerFullDrawerBtn")?.addEventListener("click", () => {
+      toggleStudyDrawer(true);
+    });
+  }
+
+  function upgradeRightHubTypography() {
+    const inspector = document.getElementById("nodeInspectorContent");
+    if (!inspector) return;
+
+    // Upgrade High-Yield notes from cramped 12px emerald boxes to calm 13.5px callouts
+    inspector.querySelectorAll(".p-3.rounded-xl").forEach(box => {
+      box.className = "p-3.5 rounded-xl bg-slate-950/60 border-l-2 border-amber-400/70 text-[13.5px] text-slate-200 leading-relaxed";
+    });
   }
 })();
