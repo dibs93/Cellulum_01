@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cellulum — CSIR NET Life Sciences Observatory & Interactive Simulator</title>
   <meta name="description" content="Interactive multi-scale life sciences observatory and Schaum's-style quantitative textbook covering cellular ultrastructure, bioenergetics, molecular biology, enzyme kinetics, and CSIR NET analytical problem solving.">
-  <meta name="keywords" content="Cellulum, CSIR NET Life Sciences, biochemistry simulator, cellular ultrastructure, molecular biology, bioenergetics, oxidative phosphorylation, enzyme kinetics, interactive biology">
+  <meta name="keywords" content="Cellulum, CSIR NET Life Sciences, biochemistry simulator, cellular ultrastructure, molecular biology, bioenergetics, oxidative phosphorylation, enzyme kinetics, interactive biology, bioinformatics tools">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cellulum.in/">
 
   <!-- Open Graph / Social Sharing Preview -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cellulum — Multi-Scale Life Sciences Observatory & Textbook">
-  <meta property="og:description" content="Explore biological structures from tissue to atomic scales (10 cm to 1 Å) with interactive pathway simulators and Schaum's-style quantitative outlines.">
+  <meta property="og:description" content="Explore biological structures from tissue to atomic scales (10 cm to 1 Å) with interactive pathway simulators, CSIR NET notes, and browser-based bioinformatics tools.">
   <meta property="og:url" content="https://cellulum.in/">
 
   <!-- GOOGLE ADSENSE CODE -->
@@ -33,7 +33,7 @@
     }
 
     header.argon-header > :not(#headerLeftBrand):not(#headerRightActions),
-    #headerRightActions > :not(#desktopSearchBox):not(#customTextbookLink):not(#bmcMainHeaderBtn):not(#openBundleModalBtn) {
+    #headerRightActions > :not(#desktopSearchBox):not(#customTextbookLink):not(#customNotesLink):not(#customToolsLink):not(#bmcMainHeaderBtn):not(#openBundleModalBtn) {
       display: none !important;
     }
 
@@ -346,7 +346,7 @@
       }
 
       const btn = e.target.closest("header button, header a");
-      if (btn && btn.id !== "appBrandTitle" && btn.id !== "bmcMainHeaderBtn" && btn.id !== "openBundleModalBtn") {
+      if (btn && btn.id !== "appBrandTitle" && btn.id !== "bmcMainHeaderBtn" && btn.id !== "openBundleModalBtn" && btn.id !== "customNotesLink" && btn.id !== "customToolsLink") {
         const html = (btn.innerHTML || "").toLowerCase();
         if (html.includes("book") || html.includes("textbook")) {
           e.preventDefault();
@@ -365,7 +365,7 @@
   <header class="argon-header sticky top-0 bg-slate-900/85 backdrop-blur-xl border-b border-slate-800 h-16 flex items-center justify-between">
     <div class="flex items-center shrink-0" id="headerLeftBrand">
       <div class="flex flex-col justify-center shrink-0">
-        <a href="#" id="appBrandTitle" class="inline-flex items-center group focus:outline-none" aria-label="Cellulum Home">
+        <a href="https://cellulum.in" id="appBrandTitle" class="inline-flex items-center group focus:outline-none" aria-label="Cellulum Home">
           <svg class="cellulum-logo-svg h-7 sm:h-9 w-auto overflow-visible" viewBox="0 0 335 86" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="cellCGrad" x1="12" y1="8" x2="72" y2="80" gradientUnits="userSpaceOnUse">
@@ -395,35 +395,51 @@
     </div>
 
     <!-- Right Header Controls -->
-    <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0" id="headerRightActions">
-      <div class="relative hidden lg:block" id="desktopSearchBox">
+    <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0" id="headerRightActions">
+      <div class="relative hidden xl:block" id="desktopSearchBox">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-500"></i>
         <input type="text" id="globalModuleSearch" placeholder="Search pathways, enzymes, units..." 
-               class="bg-slate-950/90 border border-slate-800 rounded-xl pl-8 pr-4 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 w-56 transition">
+               class="bg-slate-950/90 border border-slate-800 rounded-xl pl-8 pr-4 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 w-52 transition">
       </div>
 
-      <!-- Single Textbook Button -->
+      <!-- Textbook Button -->
       <a href="/textbook/textbook.html" id="customTextbookLink" data-go-textbook="true"
-         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/40 transition shadow shrink-0"
+         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/40 transition shadow shrink-0"
          title="Interactive Textbook">
         <i class="fa-solid fa-book-open"></i>
-        <span class="hidden sm:inline">Textbook</span>
+        <span class="hidden md:inline">Textbook</span>
+      </a>
+
+      <!-- Cellulum Notes Link -->
+      <a href="https://notes.cellulum.in" id="customNotesLink"
+         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 transition shadow shrink-0"
+         title="Cellulum Notes — CSIR NET Study Guides & Visual Charts">
+        <i class="fa-solid fa-file-lines"></i>
+        <span class="hidden sm:inline">Notes</span>
+      </a>
+
+      <!-- Cellulum Bio-Tools Link -->
+      <a href="https://tools.cellulum.in" id="customToolsLink"
+         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 transition shadow shrink-0"
+         title="Cellulum Bio-Tools — Sanger, BLAST, Alignment & Lab Calculators">
+        <i class="fa-solid fa-dna"></i>
+        <span class="hidden sm:inline">Bio-Tools</span>
       </a>
 
       <!-- Buy Me a Chai Icon Button (Direct to Topmate) -->
       <a href="https://topmate.io/cellulum/2410801" target="_blank" rel="noopener noreferrer" id="bmcMainHeaderBtn"
-         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition shadow shrink-0"
+         class="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition shadow shrink-0"
          title="Support Cellulum — Buy Us a Chai (+ Bonus Formula Sheet)">
         <i class="fa-solid fa-mug-hot"></i>
-        <span class="hidden md:inline">Buy Me a Chai</span>
+        <span class="hidden lg:inline">Buy Me a Chai</span>
       </a>
 
       <!-- Study Bundle Button -->
       <button type="button" id="openBundleModalBtn" onclick="openCelModal('celBundlesModal')"
-              class="argon-btn-primary w-8 h-8 sm:w-auto sm:h-auto sm:px-3.5 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow shrink-0"
+              class="argon-btn-primary w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-semibold flex items-center justify-center sm:space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow shrink-0"
               title="High-Yield Study Bundle">
         <i class="fa-solid fa-layer-group"></i>
-        <span class="hidden sm:inline">High-Yield Study Bundle</span>
+        <span class="hidden md:inline">Study Bundles</span>
       </button>
     </div>
   </header>
@@ -490,7 +506,7 @@
       <div class="argon-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 border border-slate-800">
         <div>
           <span id="activeUnitTag" class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">MOD 01</span>
-          <h1 id="activeModuleTitle" class="text-lg font-bold text-white leading-tight">Loading Module...</h1>
+          <h1 id="activeModuleTitle" class="text-lg font-bold text-white leading-tight">CSIR NET Multi-Scale Life Sciences Observatory</h1>
         </div>
 
         <div class="scale-switcher flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800" role="group">
@@ -562,6 +578,64 @@
     </aside>
 
   </div>
+
+  <!-- Static Crawlable Educational Overview & Ecosystem Hub (SEO & AdSense Content Depth) -->
+  <section aria-label="About the Cellulum Life Sciences Ecosystem" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-10 pt-2">
+    <div class="argon-panel rounded-2xl bg-slate-900/55 border border-slate-800 p-6 sm:p-8 space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Quantitative Biology &amp; CSIR NET Preparation</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white leading-snug">From Whole-Organ Physiology to Atomic Mechanism — Built for Part-C Mastery</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <strong>Cellulum</strong> is an independent, open-access life sciences observatory designed for researchers, postgraduate students, and aspirants preparing for <strong>CSIR NET Life Sciences (Units 1–13)</strong>, GATE Biotechnology &amp; Life Sciences, DBT-JRF, and ICMR-JRF. Instead of relying on rote memorization, the observatory lets you zoom seamlessly across four spatial regimes—from <strong>Tissue &amp; Organ</strong> (100 µm – 10 cm) and <strong>Cellular</strong> architecture (1 – 100 µm) down to <strong>Organelle Complexes</strong> (10 nm – 5 µm) and <strong>Molecular Interactions</strong> (1 Å – 10 nm).
+          </p>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Every interactive hotspot pairs structural biology with quantitative biochemical derivations, enzyme kinetics (Michaelis–Menten, Lineweaver–Burk, reversible inhibition), bioenergetics ($\Delta G^{\circ\prime}$ and oxidative phosphorylation), molecular genetics, developmental signaling pathways, and classic NTA Part-C experimental traps—supported by live NCBI PubMed literature feeds and our companion Schaum's-style interactive textbook.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-teal-400">Core CSIR NET Units Covered</h3>
+          <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+            <li><strong class="text-white">Units 1 &amp; 2 (Biochemistry &amp; Cell Biology):</strong> Enzyme kinetics, thermodynamics, membrane transport, organelle sorting, and cell cycle checkpoints.</li>
+            <li><strong class="text-white">Units 3, 4 &amp; 5 (Molecular Biology, Immunology &amp; Dev Bio):</strong> Replication, operons, GPCR/RTK signaling, immune receptors, and morphogen gradients.</li>
+            <li><strong class="text-white">Units 6, 7 &amp; 8 (Physiology &amp; Genetics):</strong> Photosynthesis, phytohormones, neurophysiology, renal/cardiac regulation, and 3-point linkage mapping.</li>
+            <li><strong class="text-white">Units 9–13 (Ecology, Evolution &amp; Methods):</strong> Lotka–Volterra isoclines, survivorship curves, island biogeography, spectroscopy, PCR/qPCR, and biostatistics.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3-Site Connected Ecosystem Cards -->
+      <div class="border-t border-slate-800/80 pt-6">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Explore the Cellulum Ecosystem</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <a href="/textbook/textbook.html" class="group block rounded-xl bg-slate-950/75 border border-slate-800 hover:border-emerald-500/50 p-4 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-white group-hover:text-emerald-400 transition"><i class="fa-solid fa-microscope text-emerald-400 mr-2"></i>cellulum.in — Observatory &amp; Textbook</span>
+              <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-emerald-400 transition"></i>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Multi-scale spatial zoom stage, live pathway simulators, Part-C deep-dive drawers, and our interactive Schaum's-style quantitative textbook.</p>
+          </a>
+
+          <a href="https://notes.cellulum.in" class="group block rounded-xl bg-slate-950/75 border border-slate-800 hover:border-sky-500/50 p-4 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-white group-hover:text-sky-400 transition"><i class="fa-solid fa-file-lines text-sky-400 mr-2"></i>notes.cellulum.in — Study Guides</span>
+              <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-sky-400 transition"></i>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Open-access CSIR NET Life Sciences derivations, visual SVG comparison charts (Lotka–Volterra, kinetics, operons), and the Free PYQ Resource Vault.</p>
+          </a>
+
+          <a href="https://tools.cellulum.in" class="group block rounded-xl bg-slate-950/75 border border-slate-800 hover:border-indigo-500/50 p-4 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-white group-hover:text-indigo-400 transition"><i class="fa-solid fa-dna text-indigo-400 mr-2"></i>tools.cellulum.in — Bio-Tools</span>
+              <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-indigo-400 transition"></i>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Browser-based bioinformatics workbench: Sanger chromatogram (.ab1) quality trimming, NCBI BLAST search, multiple sequence alignment, phylogenetic trees, qPCR primer Tm checks, and wet-lab calculators.</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Stacked Right Mid-Bottom Floating Action Buttons -->
   <div class="floating-fab-stack">
@@ -644,7 +718,7 @@
     }
 
     function removeDuplicateHeaderButtons() {
-      const keepIds = new Set(["headerLeftBrand", "headerRightActions", "appBrandTitle", "desktopSearchBox", "customTextbookLink", "bmcMainHeaderBtn", "openBundleModalBtn"]);
+      const keepIds = new Set(["headerLeftBrand", "headerRightActions", "appBrandTitle", "desktopSearchBox", "customTextbookLink", "customNotesLink", "customToolsLink", "bmcMainHeaderBtn", "openBundleModalBtn"]);
       document.querySelectorAll("header.argon-header > *, #headerRightActions > *").forEach(el => { if (!keepIds.has(el.id)) el.remove(); });
     }
 
@@ -1038,23 +1112,34 @@
   </script>
   <!-- ================= END CELLULUM BUNDLES & TOPMATE CHAI UI ================= -->
 
-  <!-- AdSense & Crawler Legal Compliance Footer -->
-  <footer class="w-full border-t border-slate-800/80 bg-slate-950/90 py-4 px-4 sm:px-6 mt-auto z-30">
-    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
-      <div class="flex items-center space-x-2">
-        <span class="font-semibold text-slate-300">&copy; 2026 Cellulum.in</span>
-        <span>•</span>
-        <span>Multi-Scale Life Sciences Observatory &amp; Quantitative Study Vault</span>
+  <!-- Unified 3-Site Ecosystem & AdSense Legal Compliance Footer -->
+  <footer class="w-full border-t border-slate-800/80 bg-slate-950/90 py-5 px-4 sm:px-6 mt-auto z-30">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-3 text-[11px] text-slate-400">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center flex-wrap justify-center sm:justify-start gap-x-2 gap-y-1">
+          <span class="font-semibold text-slate-200">&copy; 2026 Cellulum.in</span>
+          <span>•</span>
+          <span>Multi-Scale Life Sciences Observatory &amp; Quantitative Study Vault</span>
+        </div>
+
+        <!-- Connected 3-Site Ecosystem Links -->
+        <nav aria-label="Cellulum Ecosystem" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-semibold">
+          <a href="https://cellulum.in" class="text-emerald-400 hover:text-emerald-300 transition">Observatory (cellulum.in)</a>
+          <a href="https://notes.cellulum.in" class="text-sky-400 hover:text-sky-300 transition">CSIR NET Notes (notes.cellulum.in)</a>
+          <a href="https://tools.cellulum.in" class="text-indigo-400 hover:text-indigo-300 transition">Bio-Tools (tools.cellulum.in)</a>
+        </nav>
       </div>
-      <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
-        <a href="/textbook/textbook.html" class="hover:text-emerald-400 transition">Interactive Textbook</a>
-        <a href="https://notes.cellulum.in" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">CSIR NET Notes &amp; Derivations</a>
-        <a href="https://notes.cellulum.in/resources.html" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Free PYQ Vault</a>
-        <a href="https://notes.cellulum.in/about.html" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">About Us</a>
-        <a href="https://notes.cellulum.in/privacy.html" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Privacy Policy</a>
-        <a href="https://notes.cellulum.in/contact.html" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Contact</a>
-        <a href="https://topmate.io/cellulum/2410801" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 transition">☕ Buy Us a Chai</a>
-      </nav>
+
+      <div class="border-t border-slate-800/70 pt-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <nav aria-label="Resources & Legal" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
+          <a href="/textbook/textbook.html" class="hover:text-emerald-400 transition">Interactive Textbook</a>
+          <a href="https://notes.cellulum.in/resources.html" class="hover:text-emerald-400 transition">Free PYQ Vault</a>
+          <a href="/about.html" class="hover:text-emerald-400 transition">About Us</a>
+          <a href="/privacy.html" class="hover:text-emerald-400 transition">Privacy Policy</a>
+          <a href="/contact.html" class="hover:text-emerald-400 transition">Contact</a>
+        </nav>
+        <a href="https://topmate.io/cellulum/2410801" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 font-medium transition">☕ Support Cellulum — Buy Us a Chai</a>
+      </div>
     </div>
   </footer>
 
